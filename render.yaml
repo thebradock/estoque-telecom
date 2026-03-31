@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: estoque-telecom-api
+    env: node
+    rootDir: backend
+    buildCommand: npm install && npm run generate:prod
+    startCommand: npm run migrate:prod && npm start
+    healthCheckPath: /health
+    plan: free

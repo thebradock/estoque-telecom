@@ -1,0 +1,23 @@
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: "file:./dev.db"
+      PORT: 3001
+    volumes:
+      - db_data:/app/prisma
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:3001"
+      INTERNAL_API_URL: "http://backend:3001"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

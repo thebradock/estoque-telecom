@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Produto {
+  id             Int           @id @default(autoincrement())
+  nome           String
+  codigo         String        @unique
+  categoria      String
+  unidade        String        @default("unidade")
+  estoque_minimo Int
+  criado_em      DateTime      @default(now())
+  movimentacoes  Movimentacao[]
+  pedido_itens   PedidoItem[]
+}
+
+model Usuario {
+  id            Int            @id @default(autoincrement())
+  nome          String
+  email         String         @unique
+  senha_hash    String
+  perfil        String         @default("tecnico")
+  ativo         Boolean        @default(true)
+  criado_em     DateTime       @default(now())
+  movimentacoes Movimentacao[]
+  pedidos       Pedido[]
+}
+
+model Movimentacao {
+  id          Int      @id @default(autoincrement())
+  produto_id  Int
+  usuario_id  Int?
+  tipo        String
+  quantidade  Int
+  responsavel String
+  data        DateTime @default(now())
+  produto     Produto  @relation(fields: [produto_id], references: [id])
+  usuario     Usuario? @relation(fields: [usuario_id], references: [id])
+}
+
+model Pedido {
+  id            Int          @id @default(autoincrement())
+  usuario_id     Int
+  status         String       @default("pendente")
+  observacao     String?
+  criado_em      DateTime     @default(now())
+  atualizado_em  DateTime     @updatedAt
+  usuario        Usuario      @relation(fields: [usuario_id], references: [id])
+  itens          PedidoItem[]
+}
+
+model PedidoItem {
+  id          Int      @id @default(autoincrement())
+  pedido_id   Int
+  produto_id  Int
+  quantidade  Int
+  pedido      Pedido   @relation(fields: [pedido_id], references: [id])
+  produto     Produto  @relation(fields: [produto_id], references: [id])
+}
