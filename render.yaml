@@ -4,6 +4,6 @@ services:
     env: node
     rootDir: backend
     buildCommand: npm install && npm run generate:prod
-    startCommand: npm run migrate:prod && npm start
-    healthCheckPath: /health
+    startCommand: startCommand: npx prisma db push --schema prisma/schema.postgres.prisma && npm run seed:prod && npm start
+
     plan: free
